@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { motion } from 'framer-motion';
 import {
   ExternalLink,
@@ -17,7 +17,7 @@ interface ResourceCardProps {
   onLinkClick?: (id: string, newCount: number) => void;
 }
 
-export default function ResourceCard({ resource, onLinkClick }: ResourceCardProps) {
+function ResourceCardComponent({ resource }: ResourceCardProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
 
@@ -31,7 +31,7 @@ export default function ResourceCard({ resource, onLinkClick }: ResourceCardProp
     // 2. Open Shopee in a new tab / trigger Shopee App on mobile
     window.open(finalAff, '_blank', 'noopener,noreferrer');
 
-    // 3. Navigate current browser tab to /resource/[id] (keeps thumbnail & download button ready when user returns)
+    // 3. Navigate current browser tab to /resource/[id]
     window.location.href = `/resource/${resource.id}`;
   };
 
@@ -52,12 +52,17 @@ export default function ResourceCard({ resource, onLinkClick }: ResourceCardProp
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 25 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      whileHover={{ y: -6, transition: { duration: 0.25, ease: 'easeOut' } }}
+      whileHover={{ y: -6, transition: { duration: 0.2, ease: 'easeOut' } }}
       onMouseEnter={() => prefetchLink4M(resource.target_link)}
-      className="group relative flex flex-col rounded-2xl sm:rounded-3xl bg-white/[0.02] border border-white/[0.07] backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)] hover:border-cyan-400/40 hover:bg-white/[0.05] transition-all duration-300 overflow-hidden"
+      style={{
+        transform: 'translate3d(0,0,0)',
+        backfaceVisibility: 'hidden',
+        willChange: 'transform',
+      }}
+      className="group relative flex flex-col rounded-2xl sm:rounded-3xl bg-white/[0.02] border border-white/[0.07] backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.45)] hover:border-cyan-400/40 hover:bg-white/[0.05] transition-colors duration-200 overflow-hidden"
     >
       {/* 16:9 Thumbnail Preview */}
       <div className="relative w-full aspect-[16/9] overflow-hidden bg-slate-950">
@@ -69,9 +74,10 @@ export default function ResourceCard({ resource, onLinkClick }: ResourceCardProp
           src={imageError || !resource.thumbnail_url ? '/placeholder.svg' : resource.thumbnail_url}
           alt={resource.title}
           loading="lazy"
+          decoding="async"
           onLoad={() => setImageLoaded(true)}
           onError={() => { setImageError(true); setImageLoaded(true); }}
-          className={`w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500 ease-out ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent pointer-events-none" />
 
@@ -106,7 +112,7 @@ export default function ResourceCard({ resource, onLinkClick }: ResourceCardProp
       <div className="p-4 sm:p-5 pt-0">
         <button
           onClick={handleOpenTransitPage}
-          className="relative w-full group/btn overflow-hidden rounded-xl p-[1px] font-bold text-xs sm:text-sm shadow-[0_0_15px_rgba(6,182,212,0.2)] hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+          className="relative w-full group/btn overflow-hidden rounded-xl p-[1px] font-bold text-xs sm:text-sm shadow-[0_0_15px_rgba(6,182,212,0.2)] hover:shadow-[0_0_30px_rgba(6,182,212,0.4)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
         >
           <span className="absolute inset-0 bg-gradient-to-r from-cyan-400 via-teal-300 to-purple-500 rounded-xl opacity-80 group-hover/btn:opacity-100 transition-opacity" />
           <div className="relative px-4 py-2.5 rounded-xl bg-slate-950/90 group-hover/btn:bg-slate-900/85 backdrop-blur-2xl flex items-center justify-center gap-2 transition-all">
@@ -121,3 +127,5 @@ export default function ResourceCard({ resource, onLinkClick }: ResourceCardProp
     </motion.div>
   );
 }
+
+export default memo(ResourceCardComponent);
