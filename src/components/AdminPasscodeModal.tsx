@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Lock, ShieldCheck, KeyRound, ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 interface AdminPasscodeModalProps {
   onSuccess: () => void;
@@ -125,8 +126,19 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-white/[0.08] text-center">
-            <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+          <div className="mt-6 pt-4 border-t border-white/[0.08] flex flex-col items-center gap-2 text-center">
+            {isSupabaseConfigured() ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Cloud Database: Đã kết nối Supabase
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
+                Lưu trữ Local (Chưa nạp Supabase trên Vercel)
+              </span>
+            )}
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
               <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
               <span>Bảo mật hệ thống dusiTool Admin Engine</span>
             </div>
@@ -136,3 +148,4 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
     </div>
   );
 }
+
