@@ -17,8 +17,10 @@ import {
   Loader2,
   Settings2,
   Mail,
+  Database,
 } from 'lucide-react';
 import { Resource, ResourceInput } from '@/lib/types';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import {
   fetchResources,
   createResource,
@@ -210,13 +212,27 @@ export default function AdminPage() {
               <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight">
-                Bảng Điều Khiển Quản Trị
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-400">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight">
+                  Bảng Điều Khiển Quản Trị
+                </h1>
+                {isSupabaseConfigured() ? (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    Cloud Database: Đã kết nối
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 border border-amber-500/30 text-amber-300">
+                    <span className="w-2 h-2 rounded-full bg-amber-400" />
+                    Lưu trữ Local (Chưa nạp Supabase trên Vercel)
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
                 Quản lý kho link, cấu hình mạng xã hội (FB, TikTok) và link Affiliate.
               </p>
             </div>
+
           </div>
         </div>
 
