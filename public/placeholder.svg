@@ -1,0 +1,17 @@
+<svg width="800" height="450" viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="800" height="450" fill="#0c1220"/>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="grid" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38bdf8" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#a855f7" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  <circle cx="400" cy="225" r="70" fill="white" fill-opacity="0.03" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+  <path d="M380 200L430 225L380 250V200Z" fill="#38bdf8" fill-opacity="0.8"/>
+  <text x="400" y="325" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="500" letter-spacing="1">dusiTool Preview</text>
+</svg>

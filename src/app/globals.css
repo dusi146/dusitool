@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #040711;
+  --foreground: #f8fafc;
+}
+
+body {
+  color: var(--foreground);
+  background-color: var(--background);
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ==========================================================================
+   DYNAMIC LIQUID GLASS & FLUID AURORA BACKGROUND
+   ========================================================================== */
+.ambient-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Undulating multi-layered glowing fluid orbs */
+.liquid-orb-1 {
+  position: absolute;
+  top: -10%;
+  left: 15%;
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(20, 184, 166, 0.12) 45%, transparent 70%);
+  filter: blur(80px);
+  animation: liquid-drift-1 18s ease-in-out infinite alternate;
+}
+
+.liquid-orb-2 {
+  position: absolute;
+  top: 30%;
+  right: -5%;
+  width: 750px;
+  height: 750px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, rgba(236, 72, 153, 0.12) 45%, transparent 70%);
+  filter: blur(90px);
+  animation: liquid-drift-2 22s ease-in-out 2s infinite alternate;
+}
+
+.liquid-orb-3 {
+  position: absolute;
+  bottom: -15%;
+  left: 30%;
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.24) 0%, rgba(6, 182, 212, 0.14) 45%, transparent 70%);
+  filter: blur(85px);
+  animation: liquid-drift-3 20s ease-in-out 4s infinite alternate;
+}
+
+.liquid-mesh-layer {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.15), transparent 40%),
+    radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.15), transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.1), transparent 50%);
+  filter: blur(60px);
+  animation: liquid-mesh-pulse 14s ease-in-out infinite alternate;
+}
+
+@keyframes liquid-drift-1 {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate(80px, 60px) scale(1.18) rotate(15deg);
+  }
+  100% {
+    transform: translate(-50px, 120px) scale(0.92) rotate(-10deg);
+  }
+}
+
+@keyframes liquid-drift-2 {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate(-100px, -40px) scale(1.22) rotate(-20deg);
+  }
+  100% {
+    transform: translate(60px, 80px) scale(0.88) rotate(10deg);
+  }
+}
+
+@keyframes liquid-drift-3 {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  50% {
+    transform: translate(-60px, -80px) scale(1.15) rotate(10deg);
+  }
+  100% {
+    transform: translate(80px, -30px) scale(1.05) rotate(-15deg);
+  }
+}
+
+@keyframes liquid-mesh-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* Micro tech grid with subtle glow */
+.bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* ==========================================================================
+   ULTRA-TRANSPARENT LIQUID GLASS WITH BRIGHT SPECULAR EDGES
+   ========================================================================== */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.018);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  border-left: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 
+    0 12px 40px -8px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 1px 2px 0 rgba(255, 255, 255, 0.2) inset;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-glass:hover {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(6, 182, 212, 0.55);
+  border-top-color: rgba(6, 182, 212, 0.85);
+  box-shadow: 
+    0 24px 50px -12px rgba(6, 182, 212, 0.28),
+    0 0 30px 0 rgba(6, 182, 212, 0.2),
+    0 1px 3px 0 rgba(255, 255, 255, 0.4) inset;
+}
+
+.liquid-glass-nav {
+  background: rgba(4, 7, 17, 0.7);
+  backdrop-filter: blur(36px) saturate(210%);
+  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.4),
+    0 1px 0 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+.liquid-glass-pill {
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================================================
+   HOLOGRAPHIC SHIMMER & GLOW
+   ========================================================================== */
+.shimmer-text-glow {
+  background: linear-gradient(
+    115deg,
+    #38bdf8 0%,
+    #a855f7 28%,
+    #f472b6 48%,
+    #38bdf8 70%,
+    #2dd4bf 100%
+  );
+  background-size: 260% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer-flow 5s linear infinite;
+  filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.35));
+}
+
+@keyframes shimmer-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.sparkle-badge {
+  background: linear-gradient(
+    135deg,
+    rgba(6, 182, 212, 0.2) 0%,
+    rgba(168, 85, 247, 0.18) 100%
+  );
+  border: 1px solid rgba(6, 182, 212, 0.5);
+  border-top: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 
+    0 0 25px rgba(6, 182, 212, 0.3),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+/* Hide scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #040711;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(6, 182, 212, 0.6);
+  }
+}
