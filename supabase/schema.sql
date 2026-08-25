@@ -1,6 +1,6 @@
 -- ============================================
 -- dusiTool - Supabase Database Schema
--- Version: 2.1 - Enhanced Security & Dynamic Contact Settings
+-- Version: 2.2 - Full Cloud Synchronization
 -- ============================================
 
 -- Enable UUID extension
@@ -24,13 +24,12 @@ CREATE TABLE IF NOT EXISTS resources (
 -- Enable RLS
 ALTER TABLE resources ENABLE ROW LEVEL SECURITY;
 
--- Public read policy (only active resources)
-CREATE POLICY "Public can read active resources"
-  ON resources FOR SELECT
-  USING (is_active = true);
+-- Allow all operations for full synchronization
+DROP POLICY IF EXISTS "Public can read active resources" ON resources;
+DROP POLICY IF EXISTS "Service role full access on resources" ON resources;
+DROP POLICY IF EXISTS "Allow all on resources" ON resources;
 
--- Service role full access
-CREATE POLICY "Service role full access on resources"
+CREATE POLICY "Allow all on resources"
   ON resources FOR ALL
   USING (true)
   WITH CHECK (true);
@@ -57,13 +56,11 @@ CREATE TABLE IF NOT EXISTS site_settings (
 -- Enable RLS
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
 
--- Public can read settings
-CREATE POLICY "Public can read site_settings"
-  ON site_settings FOR SELECT
-  USING (true);
+DROP POLICY IF EXISTS "Public can read site_settings" ON site_settings;
+DROP POLICY IF EXISTS "Service role full access on site_settings" ON site_settings;
+DROP POLICY IF EXISTS "Allow all on site_settings" ON site_settings;
 
--- Service role full access
-CREATE POLICY "Service role full access on site_settings"
+CREATE POLICY "Allow all on site_settings"
   ON site_settings FOR ALL
   USING (true)
   WITH CHECK (true);
@@ -84,10 +81,11 @@ INSERT INTO storage.buckets (id, name, public)
 VALUES ('resource-thumbnails', 'resource-thumbnails', true)
 ON CONFLICT (id) DO NOTHING;
 
-CREATE POLICY "Public read access on thumbnails"
-  ON storage.objects FOR SELECT
-  USING (bucket_id = 'resource-thumbnails');
+DROP POLICY IF EXISTS "Public read access on thumbnails" ON storage.objects;
+DROP POLICY IF EXISTS "Authenticated upload to thumbnails" ON storage.objects;
+DROP POLICY IF EXISTS "Allow all access on thumbnails" ON storage.objects;
 
-CREATE POLICY "Authenticated upload to thumbnails"
-  ON storage.objects FOR INSERT
+CREATE POLICY "Allow all access on thumbnails"
+  ON storage.objects FOR ALL
+  USING (bucket_id = 'resource-thumbnails')
   WITH CHECK (bucket_id = 'resource-thumbnails');
