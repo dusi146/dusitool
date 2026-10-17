@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import AuroraBackground from '@/components/AuroraBackground';
 import ToastProvider from '@/components/ToastProvider';
 import SecurityGuard from '@/components/SecurityGuard';
+import AnnouncementBar from '@/components/AnnouncementBar';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin', 'vietnamese'],
@@ -28,6 +29,13 @@ export const metadata: Metadata = {
   ],
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#080c14',
+  colorScheme: 'dark',
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -35,16 +43,18 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" className={`dark ${plusJakarta.variable}`}>
-      <body className="bg-[#07090e] text-slate-100 min-h-screen relative font-sans selection:bg-cyan-500/30 selection:text-cyan-200 antialiased">
-        {/* Dynamic Aurora Background */}
+      <body className="text-slate-100 min-h-screen relative selection:bg-cyan-500/30 selection:text-cyan-200 antialiased">
+        <a href="#main-content" className="skip-link">Bỏ qua điều hướng, đến nội dung</a>
+        {/* Lightweight gradient background */}
         <AuroraBackground />
 
         {/* Security Guard (Blocks F12, DevTools shortcuts, and right-click inspection) */}
         <SecurityGuard />
 
         <div className="relative z-10 flex flex-col min-h-screen">
+          <AnnouncementBar />
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-1">{children}</main>
           <Footer />
         </div>
 

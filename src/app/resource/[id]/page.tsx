@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import ResourceThumbnail from '@/components/ResourceThumbnail';
 import {
   ExternalLink,
   ShieldCheck,
@@ -133,7 +133,7 @@ export default function ResourceTransitPage({ params }: { params: { id: string }
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 sm:py-12 space-y-6 sm:space-y-8">
       {/* Top Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <Link
           href="/"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-300 bg-white/[0.03] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white transition-all"
@@ -149,19 +149,15 @@ export default function ResourceTransitPage({ params }: { params: { id: string }
       </div>
 
       {/* Main Glass Card Container */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="rounded-3xl liquid-glass border border-white/[0.1] shadow-[0_16px_50px_rgba(0,0,0,0.5)] overflow-hidden"
+      <div className="enter-view rounded-3xl liquid-glass border border-white/[0.1] shadow-[0_16px_50px_rgba(0,0,0,0.5)] overflow-hidden"
       >
         {/* Resource 16:9 Thumbnail */}
         <div className="relative w-full aspect-[16/9] overflow-hidden bg-slate-950 border-b border-white/[0.08]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <ResourceThumbnail
             src={resource.thumbnail_url || '/placeholder.svg'}
             alt={resource.title}
-            className="w-full h-full object-cover"
+            sizes="(max-width: 671px) calc(100vw - 32px), 640px"
+            priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent pointer-events-none" />
 
@@ -206,7 +202,7 @@ export default function ResourceTransitPage({ params }: { params: { id: string }
                 <CheckCircle2 className="w-3.5 h-3.5" />
               </div>
               <div className="flex-1 text-slate-300">
-                <div className="font-semibold text-white flex items-center justify-between">
+                <div className="font-semibold text-white flex flex-wrap gap-2 items-center justify-between">
                   <span>Bước 1: Mở trang tài trợ Shopee</span>
                   <a
                     href={affiliateLink}
@@ -264,7 +260,7 @@ export default function ResourceTransitPage({ params }: { params: { id: string }
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

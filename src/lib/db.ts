@@ -263,6 +263,9 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   facebook_url: 'https://www.facebook.com/dusi146',
   tiktok_url: 'https://www.tiktok.com/@dusitool',
   email_contact: 'pdt.146@gmail.com',
+  announcement_enabled: 'true',
+  announcement_text: '🔥 Chào mừng bạn đến với dusiTool Hub — Tổng hợp phần mềm & tài nguyên tuyển chọn 2026!',
+  announcement_link: '',
 };
 
 function getLocalSetting(key: string): string | null {

@@ -16,6 +16,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { Resource } from '@/lib/types';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 
 interface AdminResourceTableProps {
   resources: Resource[];
@@ -35,6 +36,7 @@ export default function AdminResourceTable({
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const deleteDialogRef = useDialogFocus(Boolean(deleteTargetId), () => setDeleteTargetId(null));
 
   const filtered = resources.filter((r) => {
     const matchSearch =
@@ -59,6 +61,7 @@ export default function AdminResourceTable({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm kiếm link..."
+            aria-label="Tìm kiếm link quản trị"
             className="w-full pl-10 pr-4 py-2 bg-white/[0.04] border border-white/[0.08] rounded-xl text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400/60 font-medium"
           />
         </div>
@@ -66,6 +69,7 @@ export default function AdminResourceTable({
         <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
           {/* Category Filter */}
           <select
+            aria-label="Lọc danh mục quản trị"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
             className="px-3 py-2 bg-slate-900 border border-white/[0.1] rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400/60 font-medium cursor-pointer"
@@ -306,13 +310,13 @@ export default function AdminResourceTable({
       {/* Delete Confirmation Dialog */}
       {deleteTargetId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-2xl">
-          <div className="w-full max-w-sm p-6 rounded-3xl liquid-glass border border-red-500/40 bg-slate-950/95 text-center space-y-4 shadow-2xl">
+          <div ref={deleteDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="delete-dialog-title" tabIndex={-1} className="w-full max-w-sm p-6 rounded-3xl liquid-glass border border-red-500/40 bg-slate-950/95 text-center space-y-4 shadow-2xl">
             <div className="mx-auto w-12 h-12 flex items-center justify-center rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400">
               <AlertTriangle className="w-6 h-6" />
             </div>
 
             <div>
-              <h3 className="text-base font-bold text-white">Xác nhận xóa tài nguyên?</h3>
+              <h3 id="delete-dialog-title" className="text-base font-bold text-white">Xác nhận xóa tài nguyên?</h3>
               <p className="text-xs text-slate-400 mt-1">
                 Thao tác này sẽ xóa link vĩnh viễn khỏi danh sách và không thể khôi phục.
               </p>

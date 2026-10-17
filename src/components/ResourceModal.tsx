@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 import {
   X,
   Upload,
@@ -39,6 +39,7 @@ export default function ResourceModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useDialogFocus(isOpen, onClose);
 
   useEffect(() => {
     if (editingResource) {
@@ -128,11 +129,8 @@ export default function ResourceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-2xl overflow-y-auto">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="w-full max-w-2xl my-auto rounded-3xl liquid-glass border border-white/15 shadow-2xl relative overflow-hidden bg-slate-950/95"
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="resource-dialog-title" tabIndex={-1}
+        className="enter-view w-full max-w-2xl my-auto rounded-3xl liquid-glass border border-white/15 shadow-2xl relative overflow-hidden bg-slate-950/95"
       >
         {/* Top Header */}
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 sm:py-5 border-b border-white/[0.08]">
@@ -141,7 +139,7 @@ export default function ResourceModal({
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base sm:text-xl font-bold text-white">
+              <h2 id="resource-dialog-title" className="text-base sm:text-xl font-bold text-white">
                 {editingResource ? 'Chỉnh Sửa Tài Nguyên' : 'Thêm Link / Tài Nguyên Mới'}
               </h2>
               <p className="text-[11px] sm:text-xs text-slate-400">
@@ -152,7 +150,8 @@ export default function ResourceModal({
 
           <button
             onClick={onClose}
-            className="p-1.5 sm:p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Đóng biểu mẫu tài nguyên"
+            className="icon-button text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -162,10 +161,11 @@ export default function ResourceModal({
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5 max-h-[75vh] overflow-y-auto">
           {/* Title */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label htmlFor="resource-title" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Tên Công Cụ / Tài Nguyên <span className="text-cyan-400">*</span>
             </label>
             <input
+              id="resource-title"
               type="text"
               required
               value={title}
@@ -178,10 +178,11 @@ export default function ResourceModal({
           {/* Category & Status */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label htmlFor="resource-category" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
                 Danh Mục <span className="text-cyan-400">*</span>
               </label>
               <select
+                id="resource-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3.5 sm:px-4 py-2.5 bg-slate-900 border border-white/[0.1] focus:border-cyan-400/70 rounded-xl text-white text-xs sm:text-sm focus:outline-none transition-all font-medium cursor-pointer"
@@ -202,6 +203,9 @@ export default function ResourceModal({
                 <button
                   type="button"
                   onClick={() => setIsActive(!isActive)}
+                  role="switch"
+                  aria-checked={isActive}
+                  aria-label="Hiển thị tài nguyên"
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
                     isActive ? 'bg-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.5)]' : 'bg-slate-700'
                   }`}
@@ -221,7 +225,7 @@ export default function ResourceModal({
 
           {/* Target Link */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label htmlFor="resource-target" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Link Đích / Link Vượt Rút Gọn <span className="text-cyan-400">*</span>
             </label>
             <div className="relative">
@@ -229,6 +233,7 @@ export default function ResourceModal({
                 <Link2 className="w-4 h-4 text-cyan-400" />
               </div>
               <input
+                id="resource-target"
                 type="url"
                 required
                 value={targetLink}
@@ -241,10 +246,11 @@ export default function ResourceModal({
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label htmlFor="resource-description" className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
               Mô Tả Ngắn
             </label>
             <textarea
+              id="resource-description"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -255,7 +261,7 @@ export default function ResourceModal({
 
           {/* Thumbnail Section */}
           <div>
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="flex flex-wrap gap-2 items-center justify-between mb-1.5">
               <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
                 Ảnh Thumbnail (16:9)
               </label>
@@ -292,6 +298,7 @@ export default function ResourceModal({
                 </div>
                 <input
                   type="url"
+                  aria-label="Đường dẫn ảnh tài nguyên"
                   value={thumbnailUrl}
                   onChange={(e) => setThumbnailUrl(e.target.value)}
                   placeholder="https://images.unsplash.com/... hoặc link ảnh bất kỳ"
@@ -366,7 +373,7 @@ export default function ResourceModal({
             </button>
           </div>
         </form>
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -18,6 +18,8 @@ import {
   Settings2,
   Mail,
   Database,
+  Flame,
+  Megaphone,
 } from 'lucide-react';
 import { Resource, ResourceInput } from '@/lib/types';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -47,12 +49,15 @@ export default function AdminPage() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingResource, setEditingResource] = useState<Resource | null>(null);
 
-  // Dynamic Site Settings (Affiliate & Social Links)
+  // Dynamic Site Settings (Affiliate, Social Links & Announcement Bar)
   const [settings, setSettings] = useState({
     affiliate_link: DEFAULT_SITE_SETTINGS.affiliate_link,
     facebook_url: DEFAULT_SITE_SETTINGS.facebook_url,
     tiktok_url: DEFAULT_SITE_SETTINGS.tiktok_url,
     email_contact: DEFAULT_SITE_SETTINGS.email_contact,
+    announcement_enabled: DEFAULT_SITE_SETTINGS.announcement_enabled,
+    announcement_text: DEFAULT_SITE_SETTINGS.announcement_text,
+    announcement_link: DEFAULT_SITE_SETTINGS.announcement_link,
   });
   const [isSavingSettings, setIsSavingSettings] = useState<boolean>(false);
 
@@ -99,6 +104,9 @@ export default function AdminPage() {
         facebook_url: siteSettings.facebook_url || DEFAULT_SITE_SETTINGS.facebook_url,
         tiktok_url: siteSettings.tiktok_url || DEFAULT_SITE_SETTINGS.tiktok_url,
         email_contact: siteSettings.email_contact || DEFAULT_SITE_SETTINGS.email_contact,
+        announcement_enabled: siteSettings.announcement_enabled ?? DEFAULT_SITE_SETTINGS.announcement_enabled,
+        announcement_text: siteSettings.announcement_text ?? DEFAULT_SITE_SETTINGS.announcement_text,
+        announcement_link: siteSettings.announcement_link ?? DEFAULT_SITE_SETTINGS.announcement_link,
       });
     } catch (err) {
       console.error('Failed to load admin data:', err);
@@ -123,8 +131,11 @@ export default function AdminPage() {
         facebook_url: settings.facebook_url.trim(),
         tiktok_url: settings.tiktok_url.trim(),
         email_contact: settings.email_contact.trim(),
+        announcement_enabled: settings.announcement_enabled,
+        announcement_text: settings.announcement_text.trim(),
+        announcement_link: settings.announcement_link.trim(),
       });
-      toast.success('Đã lưu toàn bộ cấu hình hệ thống & thông tin liên hệ thành công!');
+      toast.success('Đã lưu toàn bộ cấu hình hệ thống & thông báo thành công!');
     } catch (err) {
       console.error(err);
       toast.error('Lỗi khi lưu cấu hình.');
@@ -357,6 +368,58 @@ export default function AdminPage() {
               placeholder="pdt.146@gmail.com"
               className="w-full px-3.5 py-2.5 bg-white/[0.04] border border-white/[0.1] focus:border-cyan-400/60 rounded-xl text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none transition-all font-mono"
             />
+          </div>
+
+          {/* 5. Announcement Bar Section */}
+          <div className="md:col-span-2 pt-4 border-t border-white/[0.08] space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-orange-300 flex items-center gap-1.5 cursor-pointer">
+                <Flame className="w-3.5 h-3.5 text-orange-400" />
+                Thanh Thông Báo Ghim Đầu Trang (Announcement Bar)
+              </label>
+
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settings.announcement_enabled === 'true'}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      announcement_enabled: e.target.checked ? 'true' : 'false',
+                    })
+                  }
+                  className="sr-only peer"
+                />
+                <div className="w-9 h-5 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-500"></div>
+                <span className="ml-2 text-[11px] font-bold text-slate-300">
+                  {settings.announcement_enabled === 'true' ? 'Đang Bật' : 'Đang Tắt'}
+                </span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <span className="text-[11px] text-slate-400">Nội dung thông báo hiển thị:</span>
+                <input
+                  type="text"
+                  value={settings.announcement_text}
+                  onChange={(e) => setSettings({ ...settings, announcement_text: e.target.value })}
+                  placeholder="🔥 Mới cập nhật bộ Tool Đồ Họa & Code VIP 2026..."
+                  className="w-full px-3.5 py-2 bg-white/[0.04] border border-white/[0.1] focus:border-orange-400/60 rounded-xl text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <span className="text-[11px] text-slate-400">Link liên kết khi bấm vào (tùy chọn):</span>
+                <input
+                  type="text"
+                  value={settings.announcement_link}
+                  onChange={(e) => setSettings({ ...settings, announcement_link: e.target.value })}
+                  placeholder="/#resources hoặc https://..."
+                  className="w-full px-3.5 py-2 bg-white/[0.04] border border-white/[0.1] focus:border-orange-400/60 rounded-xl text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none transition-all font-mono"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </form>

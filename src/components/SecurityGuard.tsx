@@ -65,22 +65,7 @@ export default function SecurityGuard() {
       } catch {}
     }
 
-    // 4. Anti-debugger trap (disrupts DevTools inspection if opened via browser menu)
-    let debuggerInterval: NodeJS.Timeout | null = null;
-    if (process.env.NODE_ENV === 'production') {
-      debuggerInterval = setInterval(() => {
-        const startTime = performance.now();
-        // eslint-disable-next-line no-debugger
-        debugger;
-        const endTime = performance.now();
-        // If DevTools is active, execution takes longer than 100ms
-        if (endTime - startTime > 100) {
-          try {
-            console.clear();
-          } catch {}
-        }
-      }, 1500);
-    }
+    // Avoid periodic debugger work: access control is enforced by the server.
 
     window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('contextmenu', handleContextMenu, true);
@@ -88,7 +73,6 @@ export default function SecurityGuard() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true);
       window.removeEventListener('contextmenu', handleContextMenu, true);
-      if (debuggerInterval) clearInterval(debuggerInterval);
     };
   }, []);
 

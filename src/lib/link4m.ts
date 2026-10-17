@@ -5,6 +5,8 @@ const LINK4M_ENDPOINT = 'https://link4m.co/api-shorten/v2';
 
 // In-memory cache for ultra-fast instant 0ms access
 const memoryCache = new Map<string, string>();
+const pendingRequests = new Map<string, Promise<string>>();
+const scheduledPrefetches = new Set<string>();
 
 const LOCAL_STORAGE_CACHE_KEY = 'dusitool_link4m_cache_v1';
 
@@ -47,6 +49,18 @@ function setClientCache(url: string, shortenedUrl: string) {
  * Shorten target URL using Link4M API with caching and timeout
  */
 export async function getShortenedLink(targetUrl: string): Promise<string> {
+  const pending = pendingRequests.get(targetUrl);
+  if (pending) return pending;
+  const request = resolveShortenedLink(targetUrl);
+  pendingRequests.set(targetUrl, request);
+  try {
+    return await request;
+  } finally {
+    pendingRequests.delete(targetUrl);
+  }
+}
+
+async function resolveShortenedLink(targetUrl: string): Promise<string> {
   if (!targetUrl) return '';
 
   // 1. Check client & memory cache
@@ -108,9 +122,12 @@ export async function getShortenedLink(targetUrl: string): Promise<string> {
  * Pre-fetch and cache Link4M link in background (e.g. on card hover)
  */
 export function prefetchLink4M(targetUrl: string) {
-  if (!targetUrl || getClientCache(targetUrl)) return;
+  if (!targetUrl || getClientCache(targetUrl) || pendingRequests.has(targetUrl) || scheduledPrefetches.has(targetUrl)) return;
+  if (typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  scheduledPrefetches.add(targetUrl);
   // Non-blocking background call
   setTimeout(() => {
+    scheduledPrefetches.delete(targetUrl);
     getShortenedLink(targetUrl).catch(() => {});
   }, 100);
 }

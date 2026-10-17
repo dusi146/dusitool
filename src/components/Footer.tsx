@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Sparkles, Mail, ExternalLink } from 'lucide-react';
-import { getSiteSetting, DEFAULT_SITE_SETTINGS } from '@/lib/db';
+import { getAllSiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/db';
 
 export default function Footer() {
   const [facebookUrl, setFacebookUrl] = useState(DEFAULT_SITE_SETTINGS.facebook_url);
@@ -12,11 +12,7 @@ export default function Footer() {
   useEffect(() => {
     async function loadFooterSettings() {
       try {
-        const [fb, tt, em] = await Promise.all([
-          getSiteSetting('facebook_url'),
-          getSiteSetting('tiktok_url'),
-          getSiteSetting('email_contact'),
-        ]);
+        const { facebook_url: fb, tiktok_url: tt, email_contact: em } = await getAllSiteSettings();
         if (fb) setFacebookUrl(fb);
         if (tt) setTiktokUrl(tt);
         if (em) setEmailContact(em);
@@ -28,7 +24,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="w-full border-t border-white/[0.06] bg-slate-950/30 backdrop-blur-2xl mt-16 sm:mt-24">
+    <footer className="site-footer w-full border-t border-white/[0.08] mt-16 sm:mt-24">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Top section */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mb-8">
@@ -49,6 +45,7 @@ export default function Footer() {
                 href={facebookUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Facebook của dusiTool"
                 className="group flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-blue-400/50 hover:bg-blue-500/10 transition-all duration-300"
               >
                 <svg className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
@@ -65,6 +62,7 @@ export default function Footer() {
                 href={tiktokUrl.startsWith('http') ? tiktokUrl : `https://www.tiktok.com/${tiktokUrl.startsWith('@') ? tiktokUrl : `@${tiktokUrl}`}`}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="TikTok của dusiTool"
                 className="group flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-pink-400/50 hover:bg-pink-500/10 transition-all duration-300"
               >
                 <svg className="w-4 h-4 text-pink-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
@@ -79,6 +77,7 @@ export default function Footer() {
             {emailContact && (
               <a
                 href={`mailto:${emailContact}`}
+                aria-label="Liên hệ dusiTool qua email"
                 className="group flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all duration-300"
               >
                 <Mail className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -98,7 +97,7 @@ export default function Footer() {
           <span>© 2026 dusiTool. All rights reserved.</span>
           <div className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-cyan-500/60" />
-            <span>Liquid Glass UI</span>
+            <span>Một nơi cho mọi ý tưởng.</span>
           </div>
         </div>
       </div>

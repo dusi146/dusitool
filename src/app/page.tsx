@@ -1,17 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
 import HeroSection from '@/components/HeroSection';
-import FilterBar from '@/components/FilterBar';
+import FilterBar, { ResourceSort } from '@/components/FilterBar';
 import ResourceGrid from '@/components/ResourceGrid';
 import { Resource } from '@/lib/types';
-import { fetchResources, processOrganicClicks } from '@/lib/db';
+import { DEFAULT_SITE_SETTINGS, fetchResources, getSiteSetting, processOrganicClicks } from '@/lib/db';
+import { getFavoriteIds, FAVORITES_EVENT } from '@/lib/favorites';
+
+function normalizeSearch(value: string) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLocaleLowerCase('vi-VN').trim();
+}
 
 export default function HomePage() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Tất cả');
+  const [sort, setSort] = useState<ResourceSort>('default');
+  const [affiliateLink, setAffiliateLink] = useState(DEFAULT_SITE_SETTINGS.affiliate_link);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const deferredQuery = useDeferredValue(searchQuery);
   const resourcesRef = useRef<Resource[]>([]);
 
   // Keep ref updated for the 5-minute interval timer
@@ -19,31 +30,50 @@ export default function HomePage() {
     resourcesRef.current = resources;
   }, [resources]);
 
+  // Load favorites from local storage on mount & listen to changes
+  useEffect(() => {
+    setSavedIds(getFavoriteIds());
+    const handleFavChange = () => {
+      setSavedIds(getFavoriteIds());
+    };
+    window.addEventListener(FAVORITES_EVENT, handleFavChange);
+    return () => window.removeEventListener(FAVORITES_EVENT, handleFavChange);
+  }, []);
+
   // Initial data load + immediate catch-up of organic click growth
   useEffect(() => {
+    let cancelled = false;
     async function loadData() {
       try {
         setIsLoading(true);
-        const data = await fetchResources(false);
+        setLoadError(false);
+        const [data, configuredAffiliate] = await Promise.all([
+          fetchResources(false),
+          getSiteSetting('affiliate_link').catch(() => DEFAULT_SITE_SETTINGS.affiliate_link),
+        ]);
+        if (cancelled) return;
+        setAffiliateLink(configuredAffiliate || DEFAULT_SITE_SETTINGS.affiliate_link);
 
         // Process any organic clicks that occurred while away (up to 24h)
         const { updatedResources } = await processOrganicClicks(data);
-        setResources(updatedResources);
+        if (!cancelled) setResources(updatedResources);
       } catch (err) {
         console.error('Failed to load resources:', err);
+        if (!cancelled) setLoadError(true);
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     }
     loadData();
-  }, []);
+    return () => { cancelled = true; };
+  }, [retryCount]);
 
   // Real-time 5-minute interval poller (100 - 200 random clicks/day distribution)
   useEffect(() => {
-    // 5 minutes in milliseconds
     const FIVE_MINUTES_MS = 5 * 60 * 1000;
 
     const intervalId = setInterval(async () => {
+      if (document.hidden) return;
       if (resourcesRef.current && resourcesRef.current.length > 0) {
         try {
           const { updatedResources, addedClicks } = await processOrganicClicks(
@@ -72,29 +102,29 @@ export default function HomePage() {
     return counts;
   }, [resources]);
 
-  // Filtered resources based on search and category
-  const filteredResources = useMemo(() => {
-    return resources.filter((res) => {
-      const matchCategory =
-        selectedCategory === 'Tất cả' || res.category === selectedCategory;
+  const searchIndex = useMemo(() => resources.map((resource) => ({ resource, text: normalizeSearch(`${resource.title} ${resource.description || ''} ${resource.category}`) })), [resources]);
 
-      const q = searchQuery.toLowerCase().trim();
-      const matchSearch =
-        !q ||
-        res.title.toLowerCase().includes(q) ||
-        (res.description && res.description.toLowerCase().includes(q)) ||
-        res.category.toLowerCase().includes(q);
+  // Normalize once per resource, rather than on every keystroke.
+  const filteredResources = useMemo(() => {
+    const query = normalizeSearch(deferredQuery).replace(/\s+/g, ' ');
+    const filtered = searchIndex.filter(({ resource: res, text }) => {
+      const matchCategory =
+        selectedCategory === 'Tất cả'
+          ? true
+          : selectedCategory === 'Đã lưu'
+          ? savedIds.includes(res.id)
+          : res.category === selectedCategory;
+
+      const matchSearch = !query || text.includes(query);
 
       return matchCategory && matchSearch;
-    });
-  }, [resources, selectedCategory, searchQuery]);
+    }).map(({ resource }) => resource);
 
-  // Live update click count on UI
-  const handleLinkClick = (id: string, newCount: number) => {
-    setResources((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, clicks_count: newCount } : r))
-    );
-  };
+    if (sort === 'newest') filtered.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    if (sort === 'popular') filtered.sort((a, b) => (b.clicks_count || 0) - (a.clicks_count || 0));
+    if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'vi'));
+    return filtered;
+  }, [searchIndex, selectedCategory, savedIds, deferredQuery, sort]);
 
   const totalClicks = useMemo(() => {
     return resources.reduce((acc, curr) => acc + (curr.clicks_count || 0), 0);
@@ -106,27 +136,72 @@ export default function HomePage() {
       <HeroSection
         totalLinks={resources.length}
         totalClicks={totalClicks}
-      />
-
-      {/* Filter and Search Controls */}
-      <FilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        selectedCategory={selectedCategory}
-        onCategorySelect={setSelectedCategory}
-        categoryCounts={categoryCounts}
-      />
-
-      {/* Resources Grid */}
-      <ResourceGrid
-        resources={filteredResources}
         isLoading={isLoading}
-        onLinkClick={handleLinkClick}
-        onResetSearch={() => {
-          setSearchQuery('');
-          setSelectedCategory('Tất cả');
-        }}
+        onCategorySelect={setSelectedCategory}
       />
+
+      <section id="resources" className="library site-container" aria-labelledby="library-title">
+        <div className="library-heading">
+          <div>
+            <span className="eyebrow">BỘ SƯU TẬP DUSITOOL</span>
+            <h2 id="library-title">Khám phá tài nguyên<span>.</span></h2>
+          </div>
+          <p>Tìm cảm hứng. Chọn công cụ. Bắt đầu sáng tạo.</p>
+        </div>
+
+        <FilterBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          selectedCategory={selectedCategory}
+          onCategorySelect={setSelectedCategory}
+          categoryCounts={categoryCounts}
+          favoritesCount={savedIds.length}
+          sort={sort}
+          onSortChange={setSort}
+        />
+
+        <div className="results-meta">
+          <p role="status" aria-live="polite">
+            {isLoading ? (
+              'Đang tải bộ sưu tập…'
+            ) : loadError ? (
+              'Chưa tải được tài nguyên'
+            ) : (
+              <>
+                <strong>{filteredResources.length}</strong> tài nguyên
+                {selectedCategory === 'Đã lưu'
+                  ? ' trong mục yêu thích của bạn'
+                  : selectedCategory !== 'Tất cả'
+                  ? ` · ${selectedCategory}`
+                  : ' dành cho bạn'}
+                {deferredQuery.trim() ? ` · “${deferredQuery.trim()}”` : ''}
+              </>
+            )}
+          </p>
+          <span><span className="status-dot" /> Tuyển chọn bởi dusiTool</span>
+        </div>
+
+        {loadError ? (
+          <div className="empty-state">
+            <h3>Chưa thể tải bộ sưu tập</h3>
+            <p>Kết nối có thể đang gián đoạn. Bạn thử tải lại nhé.</p>
+            <button className="secondary-button" onClick={() => setRetryCount((count) => count + 1)}>
+              Thử lại
+            </button>
+          </div>
+        ) : (
+          <ResourceGrid
+            resources={filteredResources}
+            isLoading={isLoading}
+            affiliateLink={affiliateLink}
+            isFavoritesTab={selectedCategory === 'Đã lưu'}
+            onResetSearch={() => {
+              setSearchQuery('');
+              setSelectedCategory('Tất cả');
+            }}
+          />
+        )}
+      </section>
     </div>
   );
 }

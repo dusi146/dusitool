@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { useDialogFocus } from '@/lib/useDialogFocus';
 import { Lock, ShieldCheck, KeyRound, ArrowRight, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -15,6 +16,7 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
   const [showPassword, setShowPassword] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isError, setIsError] = useState(false);
+  const dialogRef = useDialogFocus(true);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,16 +58,8 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          x: isError ? [-10, 10, -10, 10, 0] : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className="w-full max-w-md p-6 sm:p-8 rounded-3xl liquid-glass border border-white/10 shadow-2xl relative overflow-hidden"
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="admin-dialog-title" tabIndex={-1}
+        className="enter-view w-full max-w-md p-6 sm:p-8 rounded-3xl liquid-glass border border-white/10 shadow-2xl relative overflow-hidden max-h-[calc(100dvh-32px)] overflow-y-auto"
       >
         {/* Ambient Glow */}
         <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -76,7 +70,7 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
             <Lock className="w-7 h-7" />
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white mb-1.5 tracking-tight">
+          <h2 id="admin-dialog-title" className="text-xl sm:text-2xl font-extrabold text-white mb-1.5 tracking-tight">
             Khu Vực Quản Trị
           </h2>
           <p className="text-xs text-slate-400 mb-6">
@@ -89,6 +83,9 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
                 <KeyRound className="w-4 h-4" />
               </div>
               <input
+                aria-label="Mã bảo mật quản trị"
+                aria-invalid={isError}
+                autoComplete="current-password"
                 type={showPassword ? 'text' : 'password'}
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
@@ -102,6 +99,7 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
                 title={showPassword ? 'Ẩn mã' : 'Hiện mã'}
+                aria-label={showPassword ? 'Ẩn mã' : 'Hiện mã'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -125,6 +123,7 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
               )}
             </button>
           </form>
+          <Link href="/" className="mt-3 inline-flex min-h-[44px] items-center text-xs text-slate-400 hover:text-cyan-200">Quay về trang chủ</Link>
 
           <div className="mt-6 pt-4 border-t border-white/[0.08] flex flex-col items-center gap-2 text-center">
             {isSupabaseConfigured() ? (
@@ -144,7 +143,7 @@ export default function AdminPasscodeModal({ onSuccess }: AdminPasscodeModalProp
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
